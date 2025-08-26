@@ -3,7 +3,7 @@ import { useState } from "react";
 export default function App() {
   const [repoPath, setRepoPath] = useState("");
   const [q, setQ] = useState("");
-  const [results, setResults] = useState([]);
+  const [answer, setAnswer] = useState("");
   const [status, setStatus] = useState("");
 
   const ingest = async () => {
@@ -22,7 +22,7 @@ export default function App() {
       `http://127.0.0.1:5000/query?q=${encodeURIComponent(q)}`
     );
     const data = await res.json();
-    setResults(data);
+    setAnswer(data);
   };
 
   return (
@@ -55,21 +55,7 @@ export default function App() {
       </div>
 
       <div style={{ marginTop: "20px" }}>
-        {results.map((r, i) => (
-          <div key={i} style={{ marginBottom: "15px" }}>
-            <h3>{r.path}</h3>
-            <pre
-              style={{
-                background: "#f5f5f5",
-                padding: "10px",
-                borderRadius: "5px",
-                overflowX: "auto"
-              }}
-            >
-              {r.snippet}
-            </pre>
-          </div>
-        ))}
+        <p>{answer}</p>  
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ from query import query_repo
 import uvicorn
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from summarizer import summarize_answer
 
 app = FastAPI()
 
@@ -27,7 +28,8 @@ def ingest(req: IngestRequest):
 @app.get("/query")
 def query(q: str):
     results = query_repo(q, top_k=3)
-    return results
+    summary = summarize_answer(q, results)
+    return summary
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=5000)
