@@ -11,6 +11,22 @@ import numpy as np
 # ---------------------------
 EMBEDDING_DIM = 384  # all-MiniLM-L6-v2 output dim
 MODEL_NAME = "all-MiniLM-L6-v2"
+IGNORE_DIRS = (
+    "node_modules", "dist", "build", "__pycache__", ".git",
+    "Library", "Temp", "Obj", "Build"  # Unity junk
+)
+
+VALID_EXTS = (
+    # Source
+    ".py", ".js", ".ts", ".jsx", ".tsx", ".java", ".go", ".rb",
+    ".cpp", ".c", ".cs",
+
+    # Config/docs
+    ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".md",
+
+    # Unity
+    ".shader"
+)
 
 # ---------------------------
 # Function: ingest a repo
@@ -55,9 +71,10 @@ def ingest_repo(repo_path: str, db_file="repo_index.db", index_file="repo_index.
         except Exception:
             return None
 
-    for root, _, files in os.walk(CLONE_DIR):
+    for root, dirs, files in os.walk(CLONE_DIR):
+        dirs[:] = [d for d in dirs if d not in IGNORE_DIRS]
         for fname in files:
-            if fname.endswith((".py", ".md", ".txt")):
+            if fname.endswith(VALID_EXTS):
                 fpath = os.path.join(root, fname)
                 content = read_file(fpath)
                 if content:
